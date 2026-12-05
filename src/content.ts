@@ -23,7 +23,7 @@ export const site = {
   education: {
     diploma: "Advanced Diploma in Software Engineering",
     short: "ADSE",
-    school: "Aptech",
+    institute: "Aptech",
     years: "2022 – 2025",
     summary:
       "A hands-on software engineering diploma covering programming fundamentals, databases, web development and full-stack application building.",
@@ -36,7 +36,7 @@ export const site = {
     ],
     // earlier education, shown under the diploma
     previous: [
-      { title: "Intermediate (Pre-Engineering)", school: "Jinnah Government College, Board of Intermediate Education Karachi" },
+      { title: "Intermediate (Pre-Engineering)", institute: "Jinnah Government College, Board of Intermediate Education Karachi" },
     ],
   },
 
@@ -45,8 +45,8 @@ export const site = {
       role: "Full-stack developer",
       company: "Alkhair Institute of Technology",
       short: "AIT",
-      duration: "6 months",
-      text: "Built and maintained full-stack web apps, from database and API to the user interface.",
+      duration: "Present",
+      text: "Currently building and maintaining full-stack web apps, from database and API to the user interface.",
       c: "#ff5a36",
     },
     {

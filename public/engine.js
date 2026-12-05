@@ -17,7 +17,7 @@ const codeHTML=[
  `  name<span class="pn">:</span> ${S(document.getElementById('name').textContent)},`,
  `  role<span class="pn">:</span> ${S(D.role)},`,
  `  timezone<span class="pn">:</span> ${S('PKT (UTC+5)')},`,
- `  education<span class="pn">:</span> { diploma<span class="pn">:</span> ${S(D.education.short)}, school<span class="pn">:</span> ${S(D.education.school)} },`,
+ `  education<span class="pn">:</span> { diploma<span class="pn">:</span> ${S(D.education.short)}, institute<span class="pn">:</span> ${S(D.education.institute)} },`,
  `  stack<span class="pn">:</span> {`,
  ...STACK.map(g=>`    ${g.t.toLowerCase()}<span class="pn">:</span> [${g.s.map(S).join(', ')}],`),
  `  },`,
@@ -28,8 +28,8 @@ const codeHTML=[
  ``,
  `<span class="k">export default</span> developer;`];
 const FILES={ts:codeHTML,
- json:['{',`  <span class="pn">"name"</span>: ${S(D.slug)},`,`  <span class="pn">"role"</span>: ${S('full-stack developer')},`,`  <span class="pn">"stack"</span>: {`,...STACK.map((g,gi)=>`    <span class="pn">"${esc(g.t.toLowerCase())}"</span>: [${g.s.map(S).join(', ')}]${gi<STACK.length-1?',':''}`),`  },`,`  <span class="pn">"education"</span>: ${S(D.education.short+' · '+D.education.school)},`,`  <span class="pn">"available"</span>: <span class="n">true</span>,`,`  <span class="pn">"responseTime"</span>: ${S('< 24h')}`,'}'],
- md:[`<span class="md"># ${esc(document.getElementById('name').textContent)}</span>`,'',`Full-stack developer. I take products from idea to production.`,'',`<span class="md">## What I do</span>`,`<span class="pn">-</span> Web apps with React / Next.js + Node.js`,`<span class="pn">-</span> Admin panels, dashboards, role-based access`,`<span class="pn">-</span> AI chatbots grounded in your own data`,'',`<span class="md">## Education</span>`,`<span class="pn">-</span> ${esc(D.education.diploma)} (${esc(D.education.short)}), ${esc(D.education.school)}`,'',`<span class="md">## Status</span>`,`<span class="pn">-</span> [x] Open to freelance work`,`<span class="pn">-</span> [x] Short-term and long-term projects`,'',`<span class="md">## Run locally</span>`,`<span class="c2">\`\`\`bash</span>`,`npx hire ${esc(document.getElementById('name').textContent.toLowerCase().replace(/\s+/g,'-'))}`,`<span class="c2">\`\`\`</span>`]};
+ json:['{',`  <span class="pn">"name"</span>: ${S(D.slug)},`,`  <span class="pn">"role"</span>: ${S('full-stack developer')},`,`  <span class="pn">"stack"</span>: {`,...STACK.map((g,gi)=>`    <span class="pn">"${esc(g.t.toLowerCase())}"</span>: [${g.s.map(S).join(', ')}]${gi<STACK.length-1?',':''}`),`  },`,`  <span class="pn">"education"</span>: ${S(D.education.short+' · '+D.education.institute)},`,`  <span class="pn">"available"</span>: <span class="n">true</span>,`,`  <span class="pn">"responseTime"</span>: ${S('< 24h')}`,'}'],
+ md:[`<span class="md"># ${esc(document.getElementById('name').textContent)}</span>`,'',`Full-stack developer. I take products from idea to production.`,'',`<span class="md">## What I do</span>`,`<span class="pn">-</span> Web apps with React / Next.js + Node.js`,`<span class="pn">-</span> Admin panels, dashboards, role-based access`,`<span class="pn">-</span> AI chatbots grounded in your own data`,'',`<span class="md">## Education</span>`,`<span class="pn">-</span> ${esc(D.education.diploma)} (${esc(D.education.short)}), ${esc(D.education.institute)}`,'',`<span class="md">## Status</span>`,`<span class="pn">-</span> [x] Open to freelance work`,`<span class="pn">-</span> [x] Short-term and long-term projects`,'',`<span class="md">## Run locally</span>`,`<span class="c2">\`\`\`bash</span>`,`npx hire ${esc(document.getElementById('name').textContent.toLowerCase().replace(/\s+/g,'-'))}`,`<span class="c2">\`\`\`</span>`]};
 const showFile=f=>{const L=FILES[f];document.getElementById('code').innerHTML=L.join('\n');document.getElementById('lnums').textContent=L.map((_,i)=>i+1).join('\n');document.querySelectorAll('.etabs button').forEach(b=>b.setAttribute('aria-selected',b.dataset.f===f))};
 document.querySelectorAll('.etabs button').forEach(b=>b.addEventListener('click',()=>{showFile(b.dataset.f);blip(700,.04)}));
 document.getElementById('code').innerHTML=codeHTML.join('\n');
@@ -63,7 +63,7 @@ const toggleSound=()=>{try{if(!AC)initAudio();soundOn=!soundOn;AC.resume();maste
 sndBtn.addEventListener('click',toggleSound);
 document.addEventListener('pointerover',e=>{const t=e.target.closest('.btn,nav a,.tbtn,.svc,.hud');if(t&&!t.contains(e.relatedTarget))blip(620,.04)});
 
-const ACH=[['liftoff','Lift-off','Scroll past the hero'],['explorer','Explorer','Visit all four projects'],['curious','Curious mind','Open a case study'],['boom','Big bang','Click or hold the planet'],['warp','Warp speed','Scroll really fast'],['hacker','Hacker','Open the terminal'],['root','Root access','Run sudo hire-me in the terminal'],['konami','Old school','↑ ↑ ↓ ↓ ← → ← → B A']];
+const ACH=[['liftoff','Lift-off','Scroll past the hero'],['explorer','Explorer','Visit every project'],['curious','Curious mind','Open a case study'],['boom','Big bang','Click or hold the planet'],['warp','Warp speed','Scroll really fast'],['hacker','Hacker','Open the terminal'],['root','Root access','Run sudo hire-me in the terminal'],['konami','Old school','↑ ↑ ↓ ↓ ← → ← → B A']];
 const got=new Set();try{JSON.parse(localStorage.getItem('ach')||'[]').forEach(x=>got.add(x))}catch(e){}
 const hud=document.getElementById('hud'),achP=document.getElementById('achPanel'),toasts=document.getElementById('toasts');
 const renderAch=()=>{document.getElementById('hudN').textContent=got.size;document.getElementById('achList').innerHTML=ACH.map(([id,t,d])=>`<li class="${got.has(id)?'got':''}"><i></i><span>${esc(t)}<small>${esc(id==='konami'&&!got.has(id)?'A secret from 1986…':d)}</small></span></li>`).join('')};
@@ -73,7 +73,7 @@ const ach=id=>{if(got.has(id))return;got.add(id);try{localStorage.setItem('ach',
 renderAch();
 hud.addEventListener('click',()=>{achP.hidden=!achP.hidden;hud.setAttribute('aria-expanded',!achP.hidden)});
 addEventListener('scroll',()=>{if(scrollY>innerHeight*.6)ach('liftoff')},{passive:true});
-const seen=new Set();const so=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){seen.add(e.target.id);if(seen.size===4)ach('explorer')}}),{threshold:.5});
+const seen=new Set();const so=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){seen.add(e.target.id);if(seen.size===P.length)ach('explorer')}}),{threshold:.5});
 const KON=['ArrowUp','ArrowUp','ArrowDown','ArrowDown','ArrowLeft','ArrowRight','ArrowLeft','ArrowRight','b','a'];let kb=[];
 addEventListener('keydown',e=>{kb.push(e.key.length===1?e.key.toLowerCase():e.key);kb=kb.slice(-10);if(kb.join()===KON.join()){party=!party;ach('konami');toast(party?'Party mode':'Party over',party?'The universe is now in technicolor.':'Back to normal.');pulse();kb=[]}});
 const GL='!<>-_/[]{}=+*^?#ABCDEFXYZ0123456789';
@@ -114,11 +114,11 @@ const openTerm=()=>{show(term);ach('hacker');if(!greeted){greeted=true;out('Welc
 const go=id=>{hide(term);setTimeout(()=>document.getElementById(id).scrollIntoView({behavior:reduce?'auto':'smooth'}),80)};
 const CMDS={
  help:()=>out('Commands:\n  whoami        who is this?\n  projects      list my work\n  education     my diploma\n  experience    my work history\n  open <name>   open a case study (e.g. open sourcebot)\n  skills        my stack\n  contact       how to reach me\n  hire          jump to the contact form\n  sudo hire-me  you know you want to\n  achievements  secrets you found\n  sound · hint · date · clear · exit','k'),
- whoami:()=>out(D.name+', '+D.role.toLowerCase()+'.\n'+D.education.diploma+', '+D.education.school+'.\nReact, Next.js, Node.js, MongoDB. Open to short-term and long-term projects.'),
+ whoami:()=>out(D.name+', '+D.role.toLowerCase()+'.\n'+D.education.diploma+', '+D.education.institute+'.\nReact, Next.js, Node.js, MongoDB. Open to short-term and long-term projects.'),
  projects:()=>{P.forEach(p=>out('  '+p.name.padEnd(13)+p.kind,'c'));out("\nType 'open <name>' to see one.")},
  ls:()=>CMDS.projects(),
  skills:()=>STACK.forEach(g=>out(g.t.padEnd(10)+g.s.join(', '))),
- education:()=>{out(D.education.diploma+' ('+D.education.short+')\n'+D.education.school+(D.education.years?' · '+D.education.years:''));go('education')},
+ education:()=>{out(D.education.diploma+' ('+D.education.short+')\n'+D.education.institute+(D.education.years?' · '+D.education.years:''));go('education')},
  experience:()=>{(D.experience||[]).forEach(x=>out(x.role+' @ '+x.company+' ('+x.short+') · '+x.duration));go('experience')},
  contact:()=>{out('email   '+D.email);out('where   '+D.location);out("Type 'hire' to jump to the form.")},
  hire:()=>go('contact'),

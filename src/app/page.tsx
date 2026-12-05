@@ -181,11 +181,11 @@ export default function Home() {
             <div className="edu-grid">
               <div className="panel glass rv">
                 <span className="kicker" style={vars({ "--kc": "#c792ea" })}>{"// education.md"}</span>
-                <h2>{edu.short} diploma, {edu.school}</h2>
+                <h2>{edu.short} diploma, {edu.institute}</h2>
                 <p className="edu-full">{edu.diploma}</p>
                 <p className="edu-meta">
                   <span className="chip">{edu.short}</span>
-                  <span className="chip">{edu.school}</span>
+                  <span className="chip">{edu.institute}</span>
                   {edu.years && <span className="chip">{edu.years}</span>}
                 </p>
                 <p>{edu.summary}</p>
@@ -193,7 +193,7 @@ export default function Home() {
                   <p key={p.title} className="edu-prev">
                     <span className="cm">{"// before that: "}</span>
                     {p.title}
-                    {p.school && `, ${p.school}`}
+                    {p.institute && `, ${p.institute}`}
                   </p>
                 ))}
               </div>
@@ -293,7 +293,7 @@ export default function Home() {
       <footer>
         <span>© <span id="yr" /> {site.name} · {site.role}</span>
         <span className="tip">Psst… press Ctrl K for commands, or ` for the terminal</span>
-        <span>{edu.short} · {edu.school}</span>
+        <span>{edu.short} · {edu.institute}</span>
       </footer>
 
       <Script src="/engine.js" strategy="afterInteractive" />

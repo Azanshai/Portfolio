@@ -4,7 +4,7 @@ import "./globals.css";
 
 export const metadata: Metadata = {
   title: `${site.name} · ${site.role}`,
-  description: `${site.name}, ${site.role.toLowerCase()}. ${site.intro} ${site.education.diploma} (${site.education.short}), ${site.education.school}.`,
+  description: `${site.name}, ${site.role.toLowerCase()}. ${site.intro} ${site.education.diploma} (${site.education.short}), ${site.education.institute}.`,
 };
 
 export const viewport: Viewport = { themeColor: "#07080c" };
