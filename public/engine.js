@@ -63,7 +63,7 @@ const toggleSound=()=>{try{if(!AC)initAudio();soundOn=!soundOn;AC.resume();maste
 sndBtn.addEventListener('click',toggleSound);
 document.addEventListener('pointerover',e=>{const t=e.target.closest('.btn,nav a,.tbtn,.svc,.hud');if(t&&!t.contains(e.relatedTarget))blip(620,.04)});
 
-const ACH=[['liftoff','Lift-off','Scroll past the hero'],['explorer','Explorer','Visit every project'],['curious','Curious mind','Open a case study'],['boom','Big bang','Click or hold the planet'],['warp','Warp speed','Scroll really fast'],['hacker','Hacker','Open the terminal'],['root','Root access','Run sudo hire-me in the terminal'],['konami','Old school','↑ ↑ ↓ ↓ ← → ← → B A']];
+const ACH=[['liftoff','Lift-off','Scroll past the hero'],['explorer','Explorer','Visit every project'],['curious','Curious mind','Open a case study'],['boom','Big bang','Click or hold the laptop'],['warp','Warp speed','Scroll really fast'],['hacker','Hacker','Open the terminal'],['root','Root access','Run sudo hire-me in the terminal'],['konami','Old school','↑ ↑ ↓ ↓ ← → ← → B A']];
 const got=new Set();try{JSON.parse(localStorage.getItem('ach')||'[]').forEach(x=>got.add(x))}catch(e){}
 const hud=document.getElementById('hud'),achP=document.getElementById('achPanel'),toasts=document.getElementById('toasts');
 const renderAch=()=>{document.getElementById('hudN').textContent=got.size;document.getElementById('achList').innerHTML=ACH.map(([id,t,d])=>`<li class="${got.has(id)?'got':''}"><i></i><span>${esc(t)}<small>${esc(id==='konami'&&!got.has(id)?'A secret from 1986…':d)}</small></span></li>`).join('')};
@@ -191,11 +191,43 @@ function start(){
   void main(){float f=pow(1.-abs(dot(normalize(vN),normalize(vV))),2.2);vec3 col=mix(c1,c2,smoothstep(-.35,.4,vD));col=col*(.2+.4*smoothstep(-.2,.5,vD))+c3*f*.65;gl_FragColor=vec4(col,1.);}`});
 
  const core=new T.Group();scene.add(core);
- const cm=coreMat(0xff5a36,0xffc857,0x79c2ff,.42);const C1=new T.Color(0xff5a36),C2=new T.Color(0xffc857),C3=new T.Color(0x79c2ff);
- const blob=new T.Mesh(new T.IcosahedronGeometry(2.3,mobile?28:48),cm);core.add(blob);
- const shell=new T.Mesh(new T.IcosahedronGeometry(3.3,2),new T.MeshBasicMaterial({color:0x79c2ff,wireframe:true,transparent:true,opacity:.12}));core.add(shell);
- const orbitRing=new T.Mesh(new T.TorusGeometry(4.2,.018,8,200),new T.MeshBasicMaterial({color:0xffc857}));orbitRing.rotation.x=1.25;core.add(orbitRing);
- const moon=new T.Mesh(new T.SphereGeometry(.16,24,24),new T.MeshBasicMaterial({color:0xffe6a8}));core.add(moon);
+ // hero object: a floating laptop whose screen types out code from the projects
+ const laptop=new T.Group();core.add(laptop);
+ const lpBody=new T.MeshStandardMaterial({color:0x1b1f2a,metalness:.7,roughness:.35});
+ const lpEdge=new T.LineBasicMaterial({color:0x79c2ff,transparent:true,opacity:.55});
+ const edged=(geo,parent)=>{const m=new T.Mesh(geo,lpBody);m.add(new T.LineSegments(new T.EdgesGeometry(geo),lpEdge));parent.add(m);return m};
+ const LW=4.6,LD=3.1,LH=.16,SH=2.95;
+ const base=edged(new T.BoxGeometry(LW,LH,LD),laptop);base.position.y=-1.25;
+ const kc=document.createElement('canvas');kc.width=1024;kc.height=690;{const x=kc.getContext('2d');x.fillStyle='#141823';x.fillRect(0,0,1024,690);
+  const cols=14,kw=62,kh=52,gx=(1024-cols*kw-(cols-1)*8)/2;x.lineWidth=2;
+  for(let r=0;r<5;r++)for(let c=0;c<cols;c++){x.fillStyle='#202634';x.strokeStyle='rgba(121,194,255,.28)';x.beginPath();x.roundRect?x.roundRect(gx+c*(kw+8),40+r*(kh+8),kw,kh,8):x.rect(gx+c*(kw+8),40+r*(kh+8),kw,kh);x.fill();x.stroke()}
+  x.strokeStyle='rgba(121,194,255,.35)';x.strokeRect(362,375,300,250)}
+ const kb=new T.Mesh(new T.PlaneGeometry(LW*.92,LD*.92),new T.MeshBasicMaterial({map:new T.CanvasTexture(kc)}));kb.rotation.x=-Math.PI/2;kb.position.y=LH/2+.005;base.add(kb);
+ const lid=new T.Group();lid.position.set(0,-1.25+LH/2,-LD/2+.06);laptop.add(lid);
+ const lidM=edged(new T.BoxGeometry(LW,SH,.1),lid);lidM.position.y=SH/2;
+ const SCV=document.createElement('canvas');SCV.width=1024;SCV.height=640;const scx=SCV.getContext('2d');const scTex=new T.CanvasTexture(SCV);
+ const scr=new T.Mesh(new T.PlaneGeometry(LW*.94,SH*.9),new T.MeshBasicMaterial({map:scTex,toneMapped:false}));scr.position.set(0,SH/2,.052);lid.add(scr);
+ const glow=new T.PointLight(0x79c2ff,1.2,8);glow.position.set(0,SH/2,1.2);lid.add(glow);
+ lid.rotation.x=-.22;laptop.rotation.x=.22;
+ const KW=/\b(const|let|await|return|new|import|from|export|async|function)\b/g;
+ const SNIPS=(P.length?P:[{snippet:['app.ts','const app = createApp();']}]).map(p=>p.snippet);
+ let snI=0,snC=0,snT=0,snWait=0,snLast='';
+ const drawScreen=(blink)=>{const [file,code]=SNIPS[snI],txt=code.slice(0,snC);const key=snI+'|'+snC+'|'+blink;if(key===snLast)return;snLast=key;
+  scx.fillStyle='#0b0e15';scx.fillRect(0,0,1024,640);scx.fillStyle='#141925';scx.fillRect(0,0,1024,58);
+  ['#ff5f57','#febc2e','#28c840'].forEach((c,i)=>{scx.fillStyle=c;scx.beginPath();scx.arc(36+i*30,29,9,0,7);scx.fill()});
+  scx.font='500 26px "JetBrains Mono", monospace';scx.fillStyle='#a9a6a0';scx.fillText(file,140,38);
+  const fs=Math.min(40,Math.floor(900/(Math.max(...code.split('\n').map(l=>l.length))*.6)));scx.font='600 '+fs+'px "JetBrains Mono", monospace';const lines=txt.split('\n');let cx=0,cy=0;
+  lines.forEach((ln,li)=>{const y=110+fs+li*fs*1.6;scx.fillStyle='#4b5263';scx.fillText(String(li+1),28,y);let x=86;
+   const parts=ln.startsWith('//')?[[ln,'#6b7280']]:ln.split(/(\b(?:const|let|await|return|new|import|from|export|async|function)\b|'[^']*'?|"[^"]*"?)/).filter(Boolean).map(t=>[t,KW.test(t)?(KW.lastIndex=0,'#c792ea'):(KW.lastIndex=0,/^['"]/.test(t)?'#5fd3a5':'#e6e1d8')]);
+   parts.forEach(([t,c])=>{scx.fillStyle=c;scx.fillText(t,x,y);x+=scx.measureText(t).width});cx=x;cy=y});
+  if(blink){scx.fillStyle='#ff5a36';scx.fillRect(cx+4,cy-fs*.85,fs*.45,fs*1.05)}
+  scTex.needsUpdate=true};
+ const tickScreen=(dt,time)=>{snT+=dt;const code=SNIPS[snI][1];
+  if(snC<code.length){if(snT>.045){snT=0;snC++}}else{snWait+=dt;if(snWait>2.6){snWait=0;snC=0;snI=(snI+1)%SNIPS.length}}
+  drawScreen(Math.floor(time*2.2)%2===0)};
+ if(reduce){snC=SNIPS[0][1].length}
+ drawScreen(true);
+ const LP0=new T.Color(0x79c2ff);let lpE=0;
 
  const GN=mobile?5000:11000,gg=new T.BufferGeometry(),gp=new Float32Array(GN*3),gc=new Float32Array(GN*3);
  const pal=[new T.Color(0xff5a36),new T.Color(0xffc857),new T.Color(0x79c2ff),new T.Color(0xffffff)];
@@ -292,7 +324,7 @@ function start(){
  const build=()=>{const W=innerWidth,H=innerHeight,wide=W>=800,off=wide?1:0,maxS=Math.max(1,document.documentElement.scrollHeight-H);
   renderer.setSize(W,H,false);canvas.style.height=H+'px';cam.aspect=W/H;baseFov=wide?50:62;cam.fov=baseFov;gmat.uniforms.uS.value=H*.5*renderer.getPixelRatio();cam.updateProjectionMatrix();
   if(composer){composer.setSize(W,H);bloom.resolution.set(W,H)}
-  core.position.set(wide?3.9:0,wide?.1:2.9,0);coreS=wide?.88:.58;
+  core.position.set(wide?4.4:0,wide?.1:2.9,0);coreS=wide?.88:.58;
   const yOf=id=>Math.min(maxS,document.getElementById(id).offsetTop);
   const s=[{y:0,pos:V(0,0,11),tgt:V(0,0,0)}];
   s.push({y:yOf('about'),tgt:V(SYS.x-5*off,SYS.y-(wide?0:2.6),SYS.z),pos:V(SYS.x-5*off+2.5,SYS.y+2.5,SYS.z+(wide?17:17))});
@@ -313,10 +345,10 @@ function start(){
  addEventListener('pointermove',e=>{if(scrollY>innerHeight*1.2)return;gm.set(e.clientX/innerWidth*2-1,-(e.clientY/innerHeight)*2+1);ray.setFromCamera(gm,cam);if(ray.ray.intersectPlane(plane,hitP)){galaxy.worldToLocal(hitP);gmat.uniforms.uM.value.copy(hitP)}});
  let holdTimer=0;
  canvas.style.touchAction='pan-y';
- addEventListener('pointerdown',e=>{if(e.target.closest('a,button,input,textarea,select,form,.modal,nav,.panel,.svc,.hud,.achp'))return;gm.set(e.clientX/innerWidth*2-1,-(e.clientY/innerHeight)*2+1);ray.setFromCamera(gm,cam);if(ray.intersectObject(blob).length){holdTimer=setTimeout(()=>{hold=true;blip(330,.08)},220)}});
+ addEventListener('pointerdown',e=>{if(e.target.closest('a,button,input,textarea,select,form,.modal,nav,.panel,.svc,.hud,.achp'))return;gm.set(e.clientX/innerWidth*2-1,-(e.clientY/innerHeight)*2+1);ray.setFromCamera(gm,cam);if(ray.intersectObject(laptop,true).length){holdTimer=setTimeout(()=>{hold=true;blip(330,.08)},220)}});
  addEventListener('pointerup',()=>{clearTimeout(holdTimer);if(hold){hold=false;pulse();ach('boom');blip(220,.12)}});
  addEventListener('click',e=>{if(e.target.closest('a,button,input,textarea,select,form,.modal,nav,.hud,.achp'))return;if(hover){openCase(hover.id);return}
-  gm.set(e.clientX/innerWidth*2-1,-(e.clientY/innerHeight)*2+1);ray.setFromCamera(gm,cam);if(ray.intersectObject(blob).length){pulse();ach('boom');blip(260,.1)}});
+  gm.set(e.clientX/innerWidth*2-1,-(e.clientY/innerHeight)*2+1);ray.setFromCamera(gm,cam);if(ray.intersectObject(laptop,true).length){pulse();ach('boom');blip(260,.1)}});
 
  let last=performance.now(),time=0,intro=reduce?1:0,lastY=scrollY,vel=0;cp.set(0,3,34);ct.set(0,0,0);
  const t0=performance.now();const loop=now=>{requestAnimationFrame(loop);const el=(now-t0)/1000;const dt=Math.min(.05,(now-last)/1000);last=now;time+=reduce?dt*.15:dt;
@@ -326,15 +358,16 @@ function start(){
   const vy=Math.abs(y-lastY)/Math.max(dt,.001);lastY=y;vel+=((reduce?0:Math.min(1.4,vy/2600))-vel)*.12;
   if(vel>1.05)ach('warp');setWarp(vel);
   const mt=hold||(!reduce&&el<3.3)?1:0;const um=gmat.uniforms.uMix;um.value+=(mt-um.value)*(mt>um.value?.07:.03);const wd=core.position.x>0;gmat.uniforms.uC.value.copy(core.position);if(wd)gmat.uniforms.uC.value.x+=1.3;gmat.uniforms.uK.value=coreS*(wd?.7:1);
-  if(party){cm.uniforms.c1.value.setHSL((time*.12)%1,.9,.55);cm.uniforms.c2.value.setHSL((time*.12+.35)%1,.9,.6);cm.uniforms.c3.value.setHSL((time*.12+.6)%1,.9,.6)}else{cm.uniforms.c1.value.lerp(C1,.05);cm.uniforms.c2.value.lerp(C2,.05);cm.uniforms.c3.value.lerp(C3,.05)}
+  if(party){lpEdge.color.setHSL((time*.12)%1,.9,.6);glow.color.setHSL((time*.12+.35)%1,.9,.6)}else{lpEdge.color.lerp(LP0,.05);glow.color.lerp(LP0,.05)}
   smat.uniforms.uV.value=vel+(intro<1?(1-intro)*1.2:0);if(fx){fx.uniforms.uA.value=vel+(1-intro)*.8;fx.uniforms.uT.value=time%10}
   const nf=baseFov+vel*10;if(Math.abs(cam.fov-nf)>.01){cam.fov=nf;cam.updateProjectionMatrix()}
   boom*=.95;if(shock.userData.t<1){shock.userData.t=Math.min(1,shock.userData.t+dt*.8);const st=1+shock.userData.t*3.5;shock.scale.set(st,st,st);shock.material.opacity=1-shock.userData.t}
   cam.position.set(cp.x+mouse.nx*.6,cp.y+mouse.ny*.4,cp.z);cam.lookAt(ct);
   mouse.energy*=.94;
-  cm.uniforms.uT.value=time;cm.uniforms.uE.value+=((mouse.energy+boom)-cm.uniforms.uE.value)*.08;
-  blob.rotation.y=time*.12;shell.rotation.y=-time*.06;shell.rotation.x=time*.04;
-  moon.position.set(Math.cos(time*.7)*4.2,Math.sin(time*.7)*4.2*Math.cos(1.25),Math.sin(time*.7)*4.2*Math.sin(1.25)*-1);
+  lpE+=((mouse.energy+boom)-lpE)*.08;
+  laptop.rotation.y=-.38+Math.sin(time*.35)*.14+mouse.nx*.12;laptop.rotation.x=.22+mouse.ny*.06;laptop.position.y=Math.sin(time*.8)*.1;
+  lid.rotation.x=-.22-Math.min(.25,lpE*.06);lpEdge.opacity=.5+Math.min(.45,lpE*.15);glow.intensity=1.2+Math.min(2,lpE*.6);
+  tickScreen(dt,time);
   galaxy.rotation.y=time*.05;gmat.uniforms.uT.value=time;
   sun.material.uniforms.uT.value=time*1.3;rings.forEach(r=>{r.spin.rotation.z+=dt*r.speed*(reduce?.1:1)});sys.rotation.y=Math.sin(time*.2)*.25;
   screens.forEach((g,i)=>{const b=g.userData.base,on=hover&&hover===P[i];g.position.y=b.y+Math.sin(time*.8+i)*.15;
