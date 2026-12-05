@@ -63,7 +63,7 @@ const toggleSound=()=>{try{if(!AC)initAudio();soundOn=!soundOn;AC.resume();maste
 sndBtn.addEventListener('click',toggleSound);
 document.addEventListener('pointerover',e=>{const t=e.target.closest('.btn,nav a,.tbtn,.svc,.hud');if(t&&!t.contains(e.relatedTarget))blip(620,.04)});
 
-const ACH=[['liftoff','Lift-off','Scroll past the hero'],['explorer','Explorer','Visit every project'],['curious','Curious mind','Open a case study'],['boom','Big bang','Click or hold the laptop'],['warp','Warp speed','Scroll really fast'],['hacker','Hacker','Open the terminal'],['root','Root access','Run sudo hire-me in the terminal'],['konami','Old school','↑ ↑ ↓ ↓ ← → ← → B A']];
+const ACH=[['liftoff','Lift-off','Scroll past the hero'],['explorer','Explorer','Visit every project'],['curious','Curious mind','Open a case study'],['boom','Big bang','Click or hold the cards'],['warp','Warp speed','Scroll really fast'],['hacker','Hacker','Open the terminal'],['root','Root access','Run sudo hire-me in the terminal'],['konami','Old school','↑ ↑ ↓ ↓ ← → ← → B A']];
 const got=new Set();try{JSON.parse(localStorage.getItem('ach')||'[]').forEach(x=>got.add(x))}catch(e){}
 const hud=document.getElementById('hud'),achP=document.getElementById('achPanel'),toasts=document.getElementById('toasts');
 const renderAch=()=>{document.getElementById('hudN').textContent=got.size;document.getElementById('achList').innerHTML=ACH.map(([id,t,d])=>`<li class="${got.has(id)?'got':''}"><i></i><span>${esc(t)}<small>${esc(id==='konami'&&!got.has(id)?'A secret from 1986…':d)}</small></span></li>`).join('')};
@@ -191,43 +191,53 @@ function start(){
   void main(){float f=pow(1.-abs(dot(normalize(vN),normalize(vV))),2.2);vec3 col=mix(c1,c2,smoothstep(-.35,.4,vD));col=col*(.2+.4*smoothstep(-.2,.5,vD))+c3*f*.65;gl_FragColor=vec4(col,1.);}`});
 
  const core=new T.Group();scene.add(core);
- // hero object: a floating laptop whose screen types out code from the projects
- const laptop=new T.Group();core.add(laptop);
- const lpBody=new T.MeshStandardMaterial({color:0x1b1f2a,metalness:.7,roughness:.35});
- const lpEdge=new T.LineBasicMaterial({color:0x79c2ff,transparent:true,opacity:.55});
- const edged=(geo,parent)=>{const m=new T.Mesh(geo,lpBody);m.add(new T.LineSegments(new T.EdgesGeometry(geo),lpEdge));parent.add(m);return m};
- const LW=4.6,LD=3.1,LH=.16,SH=2.95;
- const base=edged(new T.BoxGeometry(LW,LH,LD),laptop);base.position.y=-1.25;
- const kc=document.createElement('canvas');kc.width=1024;kc.height=690;{const x=kc.getContext('2d');x.fillStyle='#141823';x.fillRect(0,0,1024,690);
-  const cols=14,kw=62,kh=52,gx=(1024-cols*kw-(cols-1)*8)/2;x.lineWidth=2;
-  for(let r=0;r<5;r++)for(let c=0;c<cols;c++){x.fillStyle='#202634';x.strokeStyle='rgba(121,194,255,.28)';x.beginPath();x.roundRect?x.roundRect(gx+c*(kw+8),40+r*(kh+8),kw,kh,8):x.rect(gx+c*(kw+8),40+r*(kh+8),kw,kh);x.fill();x.stroke()}
-  x.strokeStyle='rgba(121,194,255,.35)';x.strokeRect(362,375,300,250)}
- const kb=new T.Mesh(new T.PlaneGeometry(LW*.92,LD*.92),new T.MeshBasicMaterial({map:new T.CanvasTexture(kc)}));kb.rotation.x=-Math.PI/2;kb.position.y=LH/2+.005;base.add(kb);
- const lid=new T.Group();lid.position.set(0,-1.25+LH/2,-LD/2+.06);laptop.add(lid);
- const lidM=edged(new T.BoxGeometry(LW,SH,.1),lid);lidM.position.y=SH/2;
- const SCV=document.createElement('canvas');SCV.width=1024;SCV.height=640;const scx=SCV.getContext('2d');const scTex=new T.CanvasTexture(SCV);
- const scr=new T.Mesh(new T.PlaneGeometry(LW*.94,SH*.9),new T.MeshBasicMaterial({map:scTex,toneMapped:false}));scr.position.set(0,SH/2,.052);lid.add(scr);
- const glow=new T.PointLight(0x79c2ff,1.2,8);glow.position.set(0,SH/2,1.2);lid.add(glow);
- lid.rotation.x=-.22;laptop.rotation.x=.22;
- const KW=/\b(const|let|await|return|new|import|from|export|async|function)\b/g;
+ // hero object: floating glass UI cards showing what gets built (code, dashboard, chatbot, booking)
+ const cards=new T.Group();cards.scale.setScalar(1.12);cards.position.x=0;core.add(cards);
+ const rrect=(x,a,b,w,h,r)=>{x.beginPath();x.moveTo(a+r,b);x.arcTo(a+w,b,a+w,b+h,r);x.arcTo(a+w,b+h,a,b+h,r);x.arcTo(a,b+h,a,b,r);x.arcTo(a,b,a+w,b,r);x.closePath()};
+ const MONO='"JetBrains Mono", monospace',SANS='Inter, sans-serif';
+ const UI=[],V3=(x,y,z)=>new T.Vector3(x,y,z);
+ const card=(w,h,pos,col,title,draw)=>{const PX=220,cv=document.createElement('canvas');cv.width=Math.round(w*PX);cv.height=Math.round(h*PX);const x=cv.getContext('2d'),tex=new T.CanvasTexture(cv);
+  const m=new T.Mesh(new T.PlaneGeometry(w,h),new T.MeshBasicMaterial({map:tex,transparent:true,depthWrite:false,toneMapped:false}));m.position.copy(pos);cards.add(m);
+  const W=cv.width,H=cv.height,c={m,x,tex,W,H,col,base:pos.clone(),ph:UI.length*1.7,last:''};
+  c.paint=(t)=>{const key=draw(null,W,H,t,c);if(key===c.last)return;c.last=key;x.clearRect(0,0,W,H);
+   rrect(x,3,3,W-6,H-6,26);x.fillStyle='rgba(13,16,24,.82)';x.fill();const g=x.createLinearGradient(0,0,W,H);g.addColorStop(0,col);g.addColorStop(1,'rgba(255,255,255,.08)');x.lineWidth=3;x.strokeStyle=g;x.stroke();
+   x.fillStyle=col;x.beginPath();x.arc(30,32,7,0,7);x.fill();x.font='600 25px '+MONO;x.fillStyle='#c9c5be';x.textBaseline='middle';x.fillText(title,48,33);
+   x.strokeStyle='rgba(255,255,255,.07)';x.lineWidth=2;x.beginPath();x.moveTo(18,60);x.lineTo(W-18,60);x.stroke();
+   draw(x,W,H,t,c);tex.needsUpdate=true};
+  UI.push(c);return c};
+ // 1. code card: types out the project snippets
+ const KWS=/(\b(?:const|let|await|return|new|import|from|export|async|function)\b|'[^']*'?|"[^"]*"?)/;
  const SNIPS=(P.length?P:[{snippet:['app.ts','const app = createApp();']}]).map(p=>p.snippet);
- let snI=0,snC=0,snT=0,snWait=0,snLast='';
- const drawScreen=(blink)=>{const [file,code]=SNIPS[snI],txt=code.slice(0,snC);const key=snI+'|'+snC+'|'+blink;if(key===snLast)return;snLast=key;
-  scx.fillStyle='#0b0e15';scx.fillRect(0,0,1024,640);scx.fillStyle='#141925';scx.fillRect(0,0,1024,58);
-  ['#ff5f57','#febc2e','#28c840'].forEach((c,i)=>{scx.fillStyle=c;scx.beginPath();scx.arc(36+i*30,29,9,0,7);scx.fill()});
-  scx.font='500 26px "JetBrains Mono", monospace';scx.fillStyle='#a9a6a0';scx.fillText(file,140,38);
-  const fs=Math.min(40,Math.floor(900/(Math.max(...code.split('\n').map(l=>l.length))*.6)));scx.font='600 '+fs+'px "JetBrains Mono", monospace';const lines=txt.split('\n');let cx=0,cy=0;
-  lines.forEach((ln,li)=>{const y=110+fs+li*fs*1.6;scx.fillStyle='#4b5263';scx.fillText(String(li+1),28,y);let x=86;
-   const parts=ln.startsWith('//')?[[ln,'#6b7280']]:ln.split(/(\b(?:const|let|await|return|new|import|from|export|async|function)\b|'[^']*'?|"[^"]*"?)/).filter(Boolean).map(t=>[t,KW.test(t)?(KW.lastIndex=0,'#c792ea'):(KW.lastIndex=0,/^['"]/.test(t)?'#5fd3a5':'#e6e1d8')]);
-   parts.forEach(([t,c])=>{scx.fillStyle=c;scx.fillText(t,x,y);x+=scx.measureText(t).width});cx=x;cy=y});
-  if(blink){scx.fillStyle='#ff5a36';scx.fillRect(cx+4,cy-fs*.85,fs*.45,fs*1.05)}
-  scTex.needsUpdate=true};
- const tickScreen=(dt,time)=>{snT+=dt;const code=SNIPS[snI][1];
-  if(snC<code.length){if(snT>.045){snT=0;snC++}}else{snWait+=dt;if(snWait>2.6){snWait=0;snC=0;snI=(snI+1)%SNIPS.length}}
-  drawScreen(Math.floor(time*2.2)%2===0)};
- if(reduce){snC=SNIPS[0][1].length}
- drawScreen(true);
- const LP0=new T.Color(0x79c2ff);let lpE=0;
+ let snI=0,snC=reduce?SNIPS[0][1].length:0,snT=0,snWait=0;
+ const codeCard=card(3.5,2.05,V3(-.7,.6,.6),'#ff5a36','',(x,W,H,t,c)=>{const [file,code]=SNIPS[snI],txt=code.slice(0,snC),blink=Math.floor(t*2.2)%2;
+  if(!x)return snI+'|'+snC+'|'+blink;
+  x.font='500 24px '+MONO;x.fillStyle='#e6e1d8';x.fillText(file,W-x.measureText(file).width-24,33);
+  const fs=Math.min(40,Math.floor((W-90)/(Math.max(...code.split('\n').map(l=>l.length))*.61)));x.font='600 '+fs+'px '+MONO;x.textBaseline='alphabetic';let cx=70,cy=90+fs;
+  txt.split('\n').forEach((ln,li)=>{const y=90+fs+li*fs*1.55;x.fillStyle='#4b5263';x.fillText(String(li+1),26,y);let px=70;
+   (ln.trim().startsWith('//')?[ln]:ln.split(KWS).filter(Boolean)).forEach(tk=>{x.fillStyle=ln.trim().startsWith('//')?'#6b7280':/^(const|let|await|return|new|import|from|export|async|function)$/.test(tk)?'#c792ea':/^['"]/.test(tk)?'#5fd3a5':'#e6e1d8';x.fillText(tk,px,y);px+=x.measureText(tk).width});cx=px;cy=y});
+  if(blink){x.fillStyle='#ff5a36';x.fillRect(cx+4,cy-fs*.85,fs*.45,fs*1.05)}});
+ // 2. dashboard card: live bar chart
+ const chartCard=card(2.5,1.6,V3(1.6,1.75,-.7),'#79c2ff','dashboard',(x,W,H,t)=>{const f=Math.floor(t*12);if(!x)return f;
+  x.font='800 46px Syne, '+SANS;x.fillStyle='#f2eee8';x.textBaseline='alphabetic';x.fillText('+24%',26,128);x.font='600 24px '+MONO;x.fillStyle='#5fd3a5';x.fillText('this week',30,162);
+  const n=7,bw=(W-80)/n;for(let i=0;i<n;i++){const v=.35+.5*(.5+.5*Math.sin(f/12*1.3+i*.9))*(.6+i*.06),bh=v*(H-210);const bx=40+i*bw,by=H-30-bh;
+   const g=x.createLinearGradient(0,by,0,H-30);g.addColorStop(0,'#79c2ff');g.addColorStop(1,'rgba(121,194,255,.15)');x.fillStyle=g;rrect(x,bx+6,by,bw-12,bh,8);x.fill()}});
+ // 3. chatbot card: question, typing dots, grounded answer
+ const chatCard=card(2.55,1.45,V3(1.75,-.9,.9),'#5fd3a5','ai-chatbot',(x,W,H,t)=>{const ph=(t%7)/7,stage=ph<.12?0:ph<.42?1:2,dot=Math.floor(t*4)%3;if(!x)return stage+'|'+dot;
+  x.font='600 26px '+SANS;x.textBaseline='middle';
+  const q='Do you film in Lahore?',qw=x.measureText(q).width+36;x.fillStyle='#2a3142';rrect(x,W-qw-22,78,qw,56,18);x.fill();x.fillStyle='#f2eee8';x.fillText(q,W-qw-4,106);
+  if(stage===1){x.fillStyle='rgba(95,211,165,.18)';rrect(x,22,150,110,50,18);x.fill();for(let i=0;i<3;i++){x.fillStyle=i===dot?'#5fd3a5':'rgba(95,211,165,.4)';x.beginPath();x.arc(52+i*25,175,7,0,7);x.fill()}}
+  if(stage===2){const a='Yes! 6 operators in Lahore.',aw=x.measureText(a).width+36;x.fillStyle='rgba(95,211,165,.18)';rrect(x,22,150,aw,50,18);x.fill();x.fillStyle='#d9fbe9';x.fillText(a,40,176);
+   x.font='500 20px '+MONO;x.fillStyle='#8b93a3';x.fillText('source: /operators/lahore',26,240)}});
+ // 4. booking card: confirmed with a pulsing check
+ const bookCard=card(2.35,1.15,V3(-1.2,-1.8,1.1),'#ffc857','booking',(x,W,H,t)=>{const pz=Math.floor(t*10)%20;if(!x)return pz;
+  const r=30+Math.sin(pz/20*6.283)*3;x.fillStyle='rgba(255,200,87,.18)';x.beginPath();x.arc(62,148,r+10,0,7);x.fill();x.fillStyle='#ffc857';x.beginPath();x.arc(62,148,28,0,7);x.fill();
+  x.strokeStyle='#0d1018';x.lineWidth=6;x.lineCap='round';x.beginPath();x.moveTo(49,148);x.lineTo(58,158);x.lineTo(76,138);x.stroke();
+  x.textBaseline='alphabetic';x.font='700 34px '+SANS;x.fillStyle='#f2eee8';x.fillText('Booking confirmed',112,140);x.font='500 22px '+MONO;x.fillStyle='#a9a6a0';x.fillText('Drone crew · Sat 6:00 PM',112,176)});
+ const tickCards=(dt,t)=>{snT+=dt;const code=SNIPS[snI][1];
+  if(snC<code.length){if(snT>.05){snT=0;snC++}}else{snWait+=dt;if(snWait>2.4){snWait=0;snC=0;snI=(snI+1)%SNIPS.length}}
+  UI.forEach(c=>c.paint(t))};
+ UI.forEach(c=>c.paint(0));
+ const LP0=new T.Color(0xffffff);let lpE=0;
 
  const GN=mobile?5000:11000,gg=new T.BufferGeometry(),gp=new Float32Array(GN*3),gc=new Float32Array(GN*3);
  const pal=[new T.Color(0xff5a36),new T.Color(0xffc857),new T.Color(0x79c2ff),new T.Color(0xffffff)];
@@ -345,10 +355,10 @@ function start(){
  addEventListener('pointermove',e=>{if(scrollY>innerHeight*1.2)return;gm.set(e.clientX/innerWidth*2-1,-(e.clientY/innerHeight)*2+1);ray.setFromCamera(gm,cam);if(ray.ray.intersectPlane(plane,hitP)){galaxy.worldToLocal(hitP);gmat.uniforms.uM.value.copy(hitP)}});
  let holdTimer=0;
  canvas.style.touchAction='pan-y';
- addEventListener('pointerdown',e=>{if(e.target.closest('a,button,input,textarea,select,form,.modal,nav,.panel,.svc,.hud,.achp'))return;gm.set(e.clientX/innerWidth*2-1,-(e.clientY/innerHeight)*2+1);ray.setFromCamera(gm,cam);if(ray.intersectObject(laptop,true).length){holdTimer=setTimeout(()=>{hold=true;blip(330,.08)},220)}});
+ addEventListener('pointerdown',e=>{if(e.target.closest('a,button,input,textarea,select,form,.modal,nav,.panel,.svc,.hud,.achp'))return;gm.set(e.clientX/innerWidth*2-1,-(e.clientY/innerHeight)*2+1);ray.setFromCamera(gm,cam);if(ray.intersectObject(cards,true).length){holdTimer=setTimeout(()=>{hold=true;blip(330,.08)},220)}});
  addEventListener('pointerup',()=>{clearTimeout(holdTimer);if(hold){hold=false;pulse();ach('boom');blip(220,.12)}});
  addEventListener('click',e=>{if(e.target.closest('a,button,input,textarea,select,form,.modal,nav,.hud,.achp'))return;if(hover){openCase(hover.id);return}
-  gm.set(e.clientX/innerWidth*2-1,-(e.clientY/innerHeight)*2+1);ray.setFromCamera(gm,cam);if(ray.intersectObject(laptop,true).length){pulse();ach('boom');blip(260,.1)}});
+  gm.set(e.clientX/innerWidth*2-1,-(e.clientY/innerHeight)*2+1);ray.setFromCamera(gm,cam);if(ray.intersectObject(cards,true).length){pulse();ach('boom');blip(260,.1)}});
 
  let last=performance.now(),time=0,intro=reduce?1:0,lastY=scrollY,vel=0;cp.set(0,3,34);ct.set(0,0,0);
  const t0=performance.now();const loop=now=>{requestAnimationFrame(loop);const el=(now-t0)/1000;const dt=Math.min(.05,(now-last)/1000);last=now;time+=reduce?dt*.15:dt;
@@ -358,16 +368,16 @@ function start(){
   const vy=Math.abs(y-lastY)/Math.max(dt,.001);lastY=y;vel+=((reduce?0:Math.min(1.4,vy/2600))-vel)*.12;
   if(vel>1.05)ach('warp');setWarp(vel);
   const mt=hold||(!reduce&&el<3.3)?1:0;const um=gmat.uniforms.uMix;um.value+=(mt-um.value)*(mt>um.value?.07:.03);const wd=core.position.x>0;gmat.uniforms.uC.value.copy(core.position);if(wd)gmat.uniforms.uC.value.x+=1.3;gmat.uniforms.uK.value=coreS*(wd?.7:1);
-  if(party){lpEdge.color.setHSL((time*.12)%1,.9,.6);glow.color.setHSL((time*.12+.35)%1,.9,.6)}else{lpEdge.color.lerp(LP0,.05);glow.color.lerp(LP0,.05)}
+  UI.forEach((c,i)=>{if(party)c.m.material.color.setHSL((time*.12+i*.25)%1,.9,.7);else c.m.material.color.lerp(LP0,.05)})
   smat.uniforms.uV.value=vel+(intro<1?(1-intro)*1.2:0);if(fx){fx.uniforms.uA.value=vel+(1-intro)*.8;fx.uniforms.uT.value=time%10}
   const nf=baseFov+vel*10;if(Math.abs(cam.fov-nf)>.01){cam.fov=nf;cam.updateProjectionMatrix()}
   boom*=.95;if(shock.userData.t<1){shock.userData.t=Math.min(1,shock.userData.t+dt*.8);const st=1+shock.userData.t*3.5;shock.scale.set(st,st,st);shock.material.opacity=1-shock.userData.t}
   cam.position.set(cp.x+mouse.nx*.6,cp.y+mouse.ny*.4,cp.z);cam.lookAt(ct);
   mouse.energy*=.94;
   lpE+=((mouse.energy+boom)-lpE)*.08;
-  laptop.rotation.y=-.38+Math.sin(time*.35)*.14+mouse.nx*.12;laptop.rotation.x=.22+mouse.ny*.06;laptop.position.y=Math.sin(time*.8)*.1;
-  lid.rotation.x=-.22-Math.min(.25,lpE*.06);lpEdge.opacity=.5+Math.min(.45,lpE*.15);glow.intensity=1.2+Math.min(2,lpE*.6);
-  tickScreen(dt,time);
+  cards.rotation.y=-.32+Math.sin(time*.3)*.08+mouse.nx*.14;cards.rotation.x=mouse.ny*.08;
+  UI.forEach((c,i)=>{const sp=1+Math.min(.35,lpE*.08);c.m.position.set(c.base.x*sp,c.base.y*sp+Math.sin(time*.9+c.ph)*.12,c.base.z+Math.sin(time*.6+c.ph)*.15+(i===0?0:lpE*.05))});
+  tickCards(dt,time);
   galaxy.rotation.y=time*.05;gmat.uniforms.uT.value=time;
   sun.material.uniforms.uT.value=time*1.3;rings.forEach(r=>{r.spin.rotation.z+=dt*r.speed*(reduce?.1:1)});sys.rotation.y=Math.sin(time*.2)*.25;
   screens.forEach((g,i)=>{const b=g.userData.base,on=hover&&hover===P[i];g.position.y=b.y+Math.sin(time*.8+i)*.15;

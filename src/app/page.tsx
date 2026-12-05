@@ -143,7 +143,7 @@ export default function Home() {
               <a className="btn main mag" href="#work">Explore my work</a>
               <a className="btn mag" href="#contact">Hire me</a>
             </div>
-            <div className="scrollcue"><i />Scroll to fly through · press and hold the laptop</div>
+            <div className="scrollcue"><i />Scroll to fly through · press and hold the cards</div>
           </div>
         </section>
 
