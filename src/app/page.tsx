@@ -154,7 +154,7 @@ export default function Home() {
             <div className="about-grid">
               <div className="panel glass rv">
                 <span className="kicker">{"// about.ts"}</span>
-                <h2>My stack, orbiting one idea: ship it well.</h2>
+                <h2>Every layer of the stack, built to ship.</h2>
                 <p>
                   I own the whole path: data model, API, UI, auth, admin panel and the deploy at the end. Short fixes or
                   long-term builds, I write code the next developer can read.

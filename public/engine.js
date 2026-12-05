@@ -179,16 +179,6 @@ function start(){
  const key=new T.PointLight(0xffb59a,2,60);key.position.set(6,6,8);scene.add(key);
  let seed=7;const rnd=()=>(seed=seed*16807%2147483647)/2147483647;
 
- const NOISE=`vec3 mod289(vec3 x){return x-floor(x*(1./289.))*289.;}vec4 mod289(vec4 x){return x-floor(x*(1./289.))*289.;}vec4 permute(vec4 x){return mod289(((x*34.)+1.)*x);}vec4 taylorInvSqrt(vec4 r){return 1.79284291400159-.85373472095314*r;}
- float snoise(vec3 v){const vec2 C=vec2(1./6.,1./3.);const vec4 D=vec4(0.,.5,1.,2.);vec3 i=floor(v+dot(v,C.yyy));vec3 x0=v-i+dot(i,C.xxx);vec3 g=step(x0.yzx,x0.xyz);vec3 l=1.-g;vec3 i1=min(g.xyz,l.zxy);vec3 i2=max(g.xyz,l.zxy);vec3 x1=x0-i1+C.xxx;vec3 x2=x0-i2+C.yyy;vec3 x3=x0-D.yyy;i=mod289(i);
- vec4 p=permute(permute(permute(i.z+vec4(0.,i1.z,i2.z,1.))+i.y+vec4(0.,i1.y,i2.y,1.))+i.x+vec4(0.,i1.x,i2.x,1.));float n_=.142857142857;vec3 ns=n_*D.wyz-D.xzx;vec4 j=p-49.*floor(p*ns.z*ns.z);vec4 x_=floor(j*ns.z);vec4 y_=floor(j-7.*x_);vec4 x=x_*ns.x+ns.yyyy;vec4 y=y_*ns.x+ns.yyyy;vec4 h=1.-abs(x)-abs(y);
- vec4 b0=vec4(x.xy,y.xy);vec4 b1=vec4(x.zw,y.zw);vec4 s0=floor(b0)*2.+1.;vec4 s1=floor(b1)*2.+1.;vec4 sh=-step(h,vec4(0.));vec4 a0=b0.xzyw+s0.xzyw*sh.xxyy;vec4 a1=b1.xzyw+s1.xzyw*sh.zzww;vec3 p0=vec3(a0.xy,h.x);vec3 p1=vec3(a0.zw,h.y);vec3 p2=vec3(a1.xy,h.z);vec3 p3=vec3(a1.zw,h.w);
- vec4 norm=taylorInvSqrt(vec4(dot(p0,p0),dot(p1,p1),dot(p2,p2),dot(p3,p3)));p0*=norm.x;p1*=norm.y;p2*=norm.z;p3*=norm.w;vec4 m=max(.6-vec4(dot(x0,x0),dot(x1,x1),dot(x2,x2),dot(x3,x3)),0.);m=m*m;return 42.*dot(m*m,vec4(dot(p0,x0),dot(p1,x1),dot(p2,x2),dot(p3,x3)));}`;
- const coreMat=(c1,c2,c3,amp)=>new T.ShaderMaterial({uniforms:{uT:{value:0},uE:{value:0},uA:{value:amp},c1:{value:new T.Color(c1)},c2:{value:new T.Color(c2)},c3:{value:new T.Color(c3)}},
-  vertexShader:NOISE+`uniform float uT;uniform float uE;uniform float uA;varying vec3 vN;varying vec3 vV;varying float vD;
-  void main(){float d=snoise(position*.55+uT*.22)*uA*(1.+uE*1.4)+snoise(position*1.6+uT*.5)*.09;vec3 p=position+normal*d;vD=d;vN=normalize(normalMatrix*normal);vec4 mv=modelViewMatrix*vec4(p,1.);vV=-mv.xyz;gl_Position=projectionMatrix*mv;}`,
-  fragmentShader:`uniform vec3 c1;uniform vec3 c2;uniform vec3 c3;varying vec3 vN;varying vec3 vV;varying float vD;
-  void main(){float f=pow(1.-abs(dot(normalize(vN),normalize(vV))),2.2);vec3 col=mix(c1,c2,smoothstep(-.35,.4,vD));col=col*(.2+.4*smoothstep(-.2,.5,vD))+c3*f*.65;gl_FragColor=vec4(col,1.);}`});
 
  const core=new T.Group();scene.add(core);
  // hero object: floating glass UI cards showing what gets built (code, dashboard, chatbot, booking)
@@ -209,7 +199,7 @@ function start(){
  const KWS=/(\b(?:const|let|await|return|new|import|from|export|async|function)\b|'[^']*'?|"[^"]*"?)/;
  const SNIPS=(P.length?P:[{snippet:['app.ts','const app = createApp();']}]).map(p=>p.snippet);
  let snI=0,snC=reduce?SNIPS[0][1].length:0,snT=0,snWait=0;
- const codeCard=card(3.5,2.05,V3(-.7,.6,.6),'#ff5a36','',(x,W,H,t,c)=>{const [file,code]=SNIPS[snI],txt=code.slice(0,snC),blink=Math.floor(t*2.2)%2;
+ card(3.5,2.05,V3(-.7,.6,.6),'#ff5a36','',(x,W,H,t)=>{const [file,code]=SNIPS[snI],txt=code.slice(0,snC),blink=Math.floor(t*2.2)%2;
   if(!x)return snI+'|'+snC+'|'+blink;
   x.font='500 24px '+MONO;x.fillStyle='#e6e1d8';x.fillText(file,W-x.measureText(file).width-24,33);
   const fs=Math.min(40,Math.floor((W-90)/(Math.max(...code.split('\n').map(l=>l.length))*.61)));x.font='600 '+fs+'px '+MONO;x.textBaseline='alphabetic';let cx=70,cy=90+fs;
@@ -217,19 +207,19 @@ function start(){
    (ln.trim().startsWith('//')?[ln]:ln.split(KWS).filter(Boolean)).forEach(tk=>{x.fillStyle=ln.trim().startsWith('//')?'#6b7280':/^(const|let|await|return|new|import|from|export|async|function)$/.test(tk)?'#c792ea':/^['"]/.test(tk)?'#5fd3a5':'#e6e1d8';x.fillText(tk,px,y);px+=x.measureText(tk).width});cx=px;cy=y});
   if(blink){x.fillStyle='#ff5a36';x.fillRect(cx+4,cy-fs*.85,fs*.45,fs*1.05)}});
  // 2. dashboard card: live bar chart
- const chartCard=card(2.5,1.6,V3(1.6,1.75,-.7),'#79c2ff','dashboard',(x,W,H,t)=>{const f=Math.floor(t*12);if(!x)return f;
+ card(2.5,1.6,V3(1.6,1.75,-.7),'#79c2ff','dashboard',(x,W,H,t)=>{const f=Math.floor(t*12);if(!x)return f;
   x.font='800 46px Syne, '+SANS;x.fillStyle='#f2eee8';x.textBaseline='alphabetic';x.fillText('+24%',26,128);x.font='600 24px '+MONO;x.fillStyle='#5fd3a5';x.fillText('this week',30,162);
   const n=7,bw=(W-80)/n;for(let i=0;i<n;i++){const v=.35+.5*(.5+.5*Math.sin(f/12*1.3+i*.9))*(.6+i*.06),bh=v*(H-210);const bx=40+i*bw,by=H-30-bh;
    const g=x.createLinearGradient(0,by,0,H-30);g.addColorStop(0,'#79c2ff');g.addColorStop(1,'rgba(121,194,255,.15)');x.fillStyle=g;rrect(x,bx+6,by,bw-12,bh,8);x.fill()}});
  // 3. chatbot card: question, typing dots, grounded answer
- const chatCard=card(2.55,1.45,V3(1.75,-.9,.9),'#5fd3a5','ai-chatbot',(x,W,H,t)=>{const ph=(t%7)/7,stage=ph<.12?0:ph<.42?1:2,dot=Math.floor(t*4)%3;if(!x)return stage+'|'+dot;
+ card(2.55,1.45,V3(1.75,-.9,.9),'#5fd3a5','ai-chatbot',(x,W,H,t)=>{const ph=(t%7)/7,stage=ph<.12?0:ph<.42?1:2,dot=Math.floor(t*4)%3;if(!x)return stage+'|'+dot;
   x.font='600 26px '+SANS;x.textBaseline='middle';
   const q='Do you film in Lahore?',qw=x.measureText(q).width+36;x.fillStyle='#2a3142';rrect(x,W-qw-22,78,qw,56,18);x.fill();x.fillStyle='#f2eee8';x.fillText(q,W-qw-4,106);
   if(stage===1){x.fillStyle='rgba(95,211,165,.18)';rrect(x,22,150,110,50,18);x.fill();for(let i=0;i<3;i++){x.fillStyle=i===dot?'#5fd3a5':'rgba(95,211,165,.4)';x.beginPath();x.arc(52+i*25,175,7,0,7);x.fill()}}
   if(stage===2){const a='Yes! 6 operators in Lahore.',aw=x.measureText(a).width+36;x.fillStyle='rgba(95,211,165,.18)';rrect(x,22,150,aw,50,18);x.fill();x.fillStyle='#d9fbe9';x.fillText(a,40,176);
    x.font='500 20px '+MONO;x.fillStyle='#8b93a3';x.fillText('source: /operators/lahore',26,240)}});
  // 4. booking card: confirmed with a pulsing check
- const bookCard=card(2.35,1.15,V3(-1.2,-1.8,1.1),'#ffc857','booking',(x,W,H,t)=>{const pz=Math.floor(t*10)%20;if(!x)return pz;
+ card(2.35,1.15,V3(-1.2,-1.8,1.1),'#ffc857','booking',(x,W,H,t)=>{const pz=Math.floor(t*10)%20;if(!x)return pz;
   const r=30+Math.sin(pz/20*6.283)*3;x.fillStyle='rgba(255,200,87,.18)';x.beginPath();x.arc(62,148,r+10,0,7);x.fill();x.fillStyle='#ffc857';x.beginPath();x.arc(62,148,28,0,7);x.fill();
   x.strokeStyle='#0d1018';x.lineWidth=6;x.lineCap='round';x.beginPath();x.moveTo(49,148);x.lineTo(58,158);x.lineTo(76,138);x.stroke();
   x.textBaseline='alphabetic';x.font='700 34px '+SANS;x.fillStyle='#f2eee8';x.fillText('Booking confirmed',112,140);x.font='500 22px '+MONO;x.fillStyle='#a9a6a0';x.fillText('Drone crew · Sat 6:00 PM',112,176)});
@@ -270,19 +260,30 @@ function start(){
  const shock=new T.Mesh(new T.TorusGeometry(2.6,.05,8,160),new T.MeshBasicMaterial({color:0xffc857,transparent:true,opacity:0,blending:T.AdditiveBlending,depthWrite:false}));shock.userData.t=1;core.add(shock);
  let boom=0;pulse=()=>{boom=2.6;shock.userData.t=0};
 
- const label=(text,color,w=512)=>{const c=document.createElement('canvas');c.width=w;c.height=128;const x=c.getContext('2d');x.font='700 64px Syne, Inter, sans-serif';const tw=x.measureText(text).width;
-  x.fillStyle='rgba(10,12,18,.75)';x.strokeStyle=color;x.lineWidth=4;const bw=Math.min(w-8,tw+70);rr(x,(w-bw)/2,14,bw,100,50);x.fill();x.stroke();x.fillStyle='#fff';x.textAlign='center';x.textBaseline='middle';x.fillText(text,w/2,66);
-  const s=new T.Sprite(new T.SpriteMaterial({map:new T.CanvasTexture(c),transparent:true,depthWrite:false}));s.scale.set(2.4,.6,1);return s};
  function rr(x,a,b,w,h,r){x.beginPath();x.moveTo(a+r,b);x.arcTo(a+w,b,a+w,b+h,r);x.arcTo(a+w,b+h,a,b+h,r);x.arcTo(a,b+h,a,b,r);x.arcTo(a,b,a+w,b,r);x.closePath()}
 
  const SYS=new T.Vector3(0,0,-45);const sys=new T.Group();sys.position.copy(SYS);scene.add(sys);
- const sun=new T.Mesh(new T.IcosahedronGeometry(1.1,mobile?16:28),coreMat(0x79c2ff,0x5fd3a5,0xffffff,.3));sys.add(sun);
- const rings=STACK.map((g,gi)=>{const grp=new T.Group();grp.rotation.set(.35+gi*.22,0,gi*.5-.6);const r=2.4+gi*1.05;
-  grp.add(new T.Mesh(new T.TorusGeometry(r,.014,6,180),new T.MeshBasicMaterial({color:g.c,transparent:true,opacity:.7})));
-  const spin=new T.Group();grp.add(spin);
-  g.s.forEach((t,k)=>{const a=k/g.s.length*6.283+gi;const pl=new T.Mesh(new T.SphereGeometry(.1,16,16),new T.MeshBasicMaterial({color:g.c}));pl.position.set(Math.cos(a)*r,Math.sin(a)*r,0);spin.add(pl);
-   const l=label(t,g.c);l.position.set(Math.cos(a)*r,Math.sin(a)*r+.48,0);spin.add(l)});
-  sys.add(grp);return {grp,spin,speed:(.12-gi*.02)*(gi%2?-1:1)}});
+ // tech stack as glass layers (frontend on top, shipping at the bottom) with data flowing between them
+ const LGAP=2.3,LW2=6.2,LD2=2.45,LTILT=-.74,ltop=(STACK.length-1)*LGAP/2;
+ const layers=STACK.map((g,gi)=>{const grp=new T.Group();grp.position.y=ltop-gi*LGAP;sys.add(grp);
+  const cv=document.createElement('canvas');cv.width=1160;cv.height=460;const x=cv.getContext('2d');
+  rr(x,4,4,1152,452,34);x.fillStyle='rgba(12,15,22,.8)';x.fill();x.lineWidth=5;x.strokeStyle=g.c;x.globalAlpha=.85;x.stroke();x.globalAlpha=1;
+  x.font='700 46px "JetBrains Mono", monospace';x.textBaseline='middle';x.fillStyle=g.c;x.fillText('0'+(gi+1),40,62);x.fillStyle='#f2eee8';x.fillText(g.t.toLowerCase(),124,62);
+  x.fillStyle='rgba(255,255,255,.08)';x.fillRect(32,108,1096,3);
+  x.font='600 48px Inter, sans-serif';let cx=40,cy=140;g.s.forEach(t=>{const w=x.measureText(t).width+60;if(cx+w>1120){cx=40;cy+=118}
+   rr(x,cx,cy,w,96,26);x.fillStyle=g.c+'26';x.fill();x.lineWidth=3;x.strokeStyle=g.c+'aa';x.stroke();x.fillStyle='#f2eee8';x.fillText(t,cx+30,cy+50);cx+=w+18});
+  const pane=new T.Mesh(new T.PlaneGeometry(LW2,LD2),new T.MeshBasicMaterial({map:new T.CanvasTexture(cv),transparent:true,depthWrite:false,side:T.DoubleSide,toneMapped:false}));pane.rotation.x=LTILT;grp.add(pane);
+  const edge=new T.LineSegments(new T.EdgesGeometry(new T.PlaneGeometry(LW2*1.04,LD2*1.08)),new T.LineBasicMaterial({color:g.c,transparent:true,opacity:.35}));edge.rotation.x=LTILT;edge.position.z=-.02;grp.add(edge);
+  return {grp,base:grp.position.y,ph:gi*.9}});
+ const FN=mobile?50:110,fpos=new Float32Array(FN*3),fcol=new Float32Array(FN*3),flow=[];
+ for(let k=0;k<FN;k++){flow.push({x:(rnd()-.5)*LW2*.85,z:(rnd()-.5)*.9,p:rnd(),sp:.08+rnd()*.1,dir:k%2?1:-1})}
+ const fgeo=new T.BufferGeometry();fgeo.setAttribute('position',new T.BufferAttribute(fpos,3));fgeo.setAttribute('color',new T.BufferAttribute(fcol,3));
+ const fpts=new T.Points(fgeo,new T.PointsMaterial({size:.2,map:dot,vertexColors:true,transparent:true,depthWrite:false,blending:T.AdditiveBlending}));fpts.frustumCulled=false;sys.add(fpts);
+ const LC=STACK.map(g=>new T.Color(g.c)),span=ltop*2;sys.children.forEach(c=>{c.position.x+=.7});
+ const tickStack=(dt,time)=>{layers.forEach(l=>{l.grp.position.y=l.base+Math.sin(time*.8+l.ph)*.08});
+  flow.forEach((f,k)=>{f.p=(f.p+dt*f.sp*(reduce?.15:1))%1;const u=f.dir>0?f.p:1-f.p,y=-ltop+u*span;const li=Math.min(LC.length-1,Math.max(0,Math.round((ltop-y)/LGAP)));
+   fpos.set([f.x,y,f.z],k*3);const fade=Math.sin(u*Math.PI);const c=LC[li];fcol.set([c.r*fade,c.g*fade,c.b*fade],k*3)});
+  fgeo.attributes.position.needsUpdate=true;fgeo.attributes.color.needsUpdate=true};
 
  const drawUI=(p,i)=>{const c=document.createElement('canvas');c.width=1280;c.height=800;const x=c.getContext('2d');
   x.fillStyle='#0f1218';x.fillRect(0,0,1280,800);x.fillStyle='#181c24';x.fillRect(0,0,1280,64);
@@ -379,7 +380,7 @@ function start(){
   UI.forEach((c,i)=>{const sp=1+Math.min(.35,lpE*.08);c.m.position.set(c.base.x*sp,c.base.y*sp+Math.sin(time*.9+c.ph)*.12,c.base.z+Math.sin(time*.6+c.ph)*.15+(i===0?0:lpE*.05))});
   tickCards(dt,time);
   galaxy.rotation.y=time*.05;gmat.uniforms.uT.value=time;
-  sun.material.uniforms.uT.value=time*1.3;rings.forEach(r=>{r.spin.rotation.z+=dt*r.speed*(reduce?.1:1)});sys.rotation.y=Math.sin(time*.2)*.25;
+  tickStack(dt,time);sys.rotation.y=-.28+Math.sin(time*.2)*.18;
   screens.forEach((g,i)=>{const b=g.userData.base,on=hover&&hover===P[i];g.position.y=b.y+Math.sin(time*.8+i)*.15;
    g.rotation.y+=((g.userData.ry+mouse.nx*.12+(on?.06:0))-g.rotation.y)*.06;g.rotation.x+=((-mouse.ny*.08)-g.rotation.x)*.06;
    const s=on?1.04:1;g.scale.lerp(V(s,s,s),.1);g.userData.cube.rotation.set(time,time*1.3,0)});
