@@ -219,7 +219,7 @@ export default function Home() {
               {site.experience.map((x) => (
                 <article key={x.role} className="exp-card glass rv" style={vars({ "--c": x.c })}>
                   <p className="crumb">
-                    ~/experience/<b>{x.company.toLowerCase()}</b> · {x.duration}
+                    ~/experience/<b>{x.short.toLowerCase()}</b> · {x.duration}
                   </p>
                   <h3>{x.role}</h3>
                   <p className="exp-co">{x.company}</p>

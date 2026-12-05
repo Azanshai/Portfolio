@@ -119,7 +119,7 @@ const CMDS={
  ls:()=>CMDS.projects(),
  skills:()=>STACK.forEach(g=>out(g.t.padEnd(10)+g.s.join(', '))),
  education:()=>{out(D.education.diploma+' ('+D.education.short+')\n'+D.education.school+(D.education.years?' · '+D.education.years:''));go('education')},
- experience:()=>{(D.experience||[]).forEach(x=>out(x.role+' @ '+x.company+' · '+x.duration));go('experience')},
+ experience:()=>{(D.experience||[]).forEach(x=>out(x.role+' @ '+x.company+' ('+x.short+') · '+x.duration));go('experience')},
  contact:()=>{out('email   '+D.email);out('where   '+D.location);out("Type 'hire' to jump to the form.")},
  hire:()=>go('contact'),
  date:()=>out(new Date().toString()),

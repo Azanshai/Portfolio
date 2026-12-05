@@ -35,20 +35,24 @@ export const site = {
       "Software project work",
     ],
     // earlier education, shown under the diploma
-    previous: [{ title: "Intermediate (Pre-Engineering)", school: "" }],
+    previous: [
+      { title: "Intermediate (Pre-Engineering)", school: "Jinnah Government College, Board of Intermediate Education Karachi" },
+    ],
   },
 
   experience: [
     {
       role: "Full-stack developer",
-      company: "AIT",
+      company: "Alkhair Institute of Technology",
+      short: "AIT",
       duration: "6 months",
       text: "Built and maintained full-stack web apps, from database and API to the user interface.",
       c: "#ff5a36",
     },
     {
       role: "QA intern",
-      company: "AIT",
+      company: "Alkhair Institute of Technology",
+      short: "AIT",
       duration: "4 months",
       text: "Tested web apps, wrote test cases and reported bugs before releases.",
       c: "#79c2ff",
