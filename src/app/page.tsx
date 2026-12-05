@@ -43,6 +43,7 @@ export default function Home() {
           <ul id="menu">
             <li><a href="#about" style={vars({ "--fc": "#79c2ff" })}><i>ts</i> about</a></li>
             <li><a href="#education" style={vars({ "--fc": "#c792ea" })}><i>edu</i> education</a></li>
+            <li><a href="#experience" style={vars({ "--fc": "#ff8a65" })}><i>log</i> experience</a></li>
             <li><a href="#work" style={vars({ "--fc": "#ff5a36" })}><i>tsx</i> work</a></li>
             <li><a href="#process" style={vars({ "--fc": "#ffc857" })}><i>git</i> process</a></li>
             <li><a href="#contact" style={vars({ "--fc": "#5fd3a5" })}><i>{"{}"}</i> contact</a></li>
@@ -188,6 +189,13 @@ export default function Home() {
                   {edu.years && <span className="chip">{edu.years}</span>}
                 </p>
                 <p>{edu.summary}</p>
+                {edu.previous.map((p) => (
+                  <p key={p.title} className="edu-prev">
+                    <span className="cm">{"// before that: "}</span>
+                    {p.title}
+                    {p.school && `, ${p.school}`}
+                  </p>
+                ))}
               </div>
               <div className="edu-card glass rv">
                 <p className="crumb">~/education/<b>{edu.short.toLowerCase()}</b> · status: completed ✓</p>
@@ -197,6 +205,27 @@ export default function Home() {
                   ))}
                 </ul>
               </div>
+            </div>
+          </div>
+        </section>
+
+        <section className="sec" id="experience">
+          <div className="wrap">
+            <div className="exp-grid">
+              <div className="rv">
+                <span className="kicker" style={vars({ "--kc": "#ff8a65" })}>{"// experience.log"}</span>
+                <h2>Where I’ve worked</h2>
+              </div>
+              {site.experience.map((x) => (
+                <article key={x.role} className="exp-card glass rv" style={vars({ "--c": x.c })}>
+                  <p className="crumb">
+                    ~/experience/<b>{x.company.toLowerCase()}</b> · {x.duration}
+                  </p>
+                  <h3>{x.role}</h3>
+                  <p className="exp-co">{x.company}</p>
+                  <p>{x.text}</p>
+                </article>
+              ))}
             </div>
           </div>
         </section>
@@ -230,8 +259,10 @@ export default function Home() {
               <span className="kicker" style={vars({ "--kc": "var(--coral)" })}>POST /api/contact</span>
               <h2>Let’s build something people remember.</h2>
               <span className="mail">{site.email}</span>
+              <p className="loc">📍 {site.location}</p>
               <div className="btns">
-                <a className="btn main mag" href={site.links.upwork}>Upwork profile</a>
+                <a className="btn main mag" href={`mailto:${site.email}`}>Email me</a>
+                {site.links.upwork && <a className="btn mag" href={site.links.upwork}>Upwork</a>}
                 <a className="btn mag" href={site.links.github}>GitHub</a>
                 <a className="btn mag" href={site.links.linkedin}>LinkedIn</a>
               </div>

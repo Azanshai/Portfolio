@@ -247,3 +247,14 @@ label .t b{color:var(--sky);font-weight:500}
 .edu-card li:last-child{border-bottom:0}
 .edu-card li::before{content:"";position:absolute;left:0;top:14px;width:12px;height:12px;border-radius:3px;background:var(--c);transform:rotate(45deg)}
 .edu-full{font:500 15px var(--mono)!important;color:var(--c)!important;margin:10px 0 14px!important}
+.edu-prev{font:14px var(--mono)!important}
+.edu-prev .cm{color:var(--mute)}
+
+/* experience section */
+#experience{--c:#ff8a65}
+.exp-grid{display:grid;gap:16px;max-width:620px}
+.exp-card{padding:clamp(22px,3vw,32px);border-left:3px solid var(--c)}
+.exp-card h3{margin:0;font-size:clamp(20px,2.2vw,26px)}
+.exp-co{font:500 14px var(--mono);color:var(--c);margin:6px 0 10px}
+.exp-card p:last-child{color:#d4d0c8;margin:0}
+.contact .loc{color:var(--mute);font-family:var(--mono);margin:10px 0 0}

@@ -3,17 +3,18 @@
 // Lines marked TODO still need your real details.
 
 export const site = {
-  name: "Azan", // TODO: your full name, e.g. "Azan Shah"
+  name: "Shaikh Azan",
   role: "Full-stack developer",
   handle: "azan.dev", // used in the terminal and logo
   brand: "Azan.dev",
   slug: "azan",
-  email: "hello@example.com", // TODO: your public email
+  email: "sazan1351@gmail.com",
+  location: "Karachi, Pakistan",
   timezone: "PKT (UTC+5)",
   links: {
     github: "https://github.com/Azanshai",
-    linkedin: "https://www.linkedin.com/", // TODO: your LinkedIn URL
-    upwork: "https://www.upwork.com/", // TODO: your Upwork URL (or remove)
+    linkedin: "https://www.linkedin.com/in/sheikh-azan-002005439/",
+    upwork: "", // add your Upwork URL here to show the Upwork button
   },
   intro:
     "React, Next.js, Node.js and MongoDB, from the first sketch to the deployed product. Fast interfaces, clean APIs, admin panels that teams actually enjoy.",
@@ -23,7 +24,7 @@ export const site = {
     diploma: "Advanced Diploma in Software Engineering",
     short: "ADSE",
     school: "Aptech",
-    years: "", // TODO: e.g. "2022 – 2024"
+    years: "2022 – 2025",
     summary:
       "A hands-on software engineering diploma covering programming fundamentals, databases, web development and full-stack application building.",
     topics: [
@@ -33,7 +34,26 @@ export const site = {
       "Full-stack web applications",
       "Software project work",
     ],
+    // earlier education, shown under the diploma
+    previous: [{ title: "Intermediate (Pre-Engineering)", school: "" }],
   },
+
+  experience: [
+    {
+      role: "Full-stack developer",
+      company: "AIT",
+      duration: "6 months",
+      text: "Built and maintained full-stack web apps, from database and API to the user interface.",
+      c: "#ff5a36",
+    },
+    {
+      role: "QA intern",
+      company: "AIT",
+      duration: "4 months",
+      text: "Tested web apps, wrote test cases and reported bugs before releases.",
+      c: "#79c2ff",
+    },
+  ],
 
   projects: [
     {
@@ -70,19 +90,6 @@ export const site = {
       snippet: [
         "lib/bot.ts",
         "const pages = await crawl(url, { depth: 3 });\nconst index = await embed(pages);\n// answers only from the scraped site\nreturn bot.ask(question, { index });",
-      ],
-    },
-    {
-      id: "vms",
-      name: "VMS",
-      kind: "Front-desk system",
-      c: "#5fd3a5",
-      text: "A visitor management system for a welfare organization's front desk: check visitors in and out and keep a clean, searchable record.",
-      pts: ["Fast visitor check-in and check-out", "Searchable visitor history", "Redesigned, staff-friendly interface"],
-      stack: ["React", "Node.js", "MongoDB"],
-      snippet: [
-        "api/visits.js",
-        "const visit = await Visit.create({\n  visitor, host, checkIn: new Date(),\n});\nio.emit('visitor:in', visit);",
       ],
     },
     {

@@ -113,13 +113,14 @@ const out=(t,c)=>{const d=document.createElement('div');if(c)d.className=c;d.tex
 const openTerm=()=>{show(term);ach('hacker');if(!greeted){greeted=true;out('Welcome to '+D.handle+' terminal v1.0','c');out("Type 'help' to see what I can do.\n")}setTimeout(()=>tin.focus(),50)};
 const go=id=>{hide(term);setTimeout(()=>document.getElementById(id).scrollIntoView({behavior:reduce?'auto':'smooth'}),80)};
 const CMDS={
- help:()=>out('Commands:\n  whoami        who is this?\n  projects      list my work\n  education     my diploma\n  open <name>   open a case study (e.g. open sourcebot)\n  skills        my stack\n  contact       how to reach me\n  hire          jump to the contact form\n  sudo hire-me  you know you want to\n  achievements  secrets you found\n  sound · hint · date · clear · exit','k'),
+ help:()=>out('Commands:\n  whoami        who is this?\n  projects      list my work\n  education     my diploma\n  experience    my work history\n  open <name>   open a case study (e.g. open sourcebot)\n  skills        my stack\n  contact       how to reach me\n  hire          jump to the contact form\n  sudo hire-me  you know you want to\n  achievements  secrets you found\n  sound · hint · date · clear · exit','k'),
  whoami:()=>out(D.name+', '+D.role.toLowerCase()+'.\n'+D.education.diploma+', '+D.education.school+'.\nReact, Next.js, Node.js, MongoDB. Open to short-term and long-term projects.'),
  projects:()=>{P.forEach(p=>out('  '+p.name.padEnd(13)+p.kind,'c'));out("\nType 'open <name>' to see one.")},
  ls:()=>CMDS.projects(),
  skills:()=>STACK.forEach(g=>out(g.t.padEnd(10)+g.s.join(', '))),
  education:()=>{out(D.education.diploma+' ('+D.education.short+')\n'+D.education.school+(D.education.years?' · '+D.education.years:''));go('education')},
- contact:()=>{out('email   '+D.email);out("Type 'hire' to jump to the form.")},
+ experience:()=>{(D.experience||[]).forEach(x=>out(x.role+' @ '+x.company+' · '+x.duration));go('experience')},
+ contact:()=>{out('email   '+D.email);out('where   '+D.location);out("Type 'hire' to jump to the form.")},
  hire:()=>go('contact'),
  date:()=>out(new Date().toString()),
  achievements:()=>ACH.forEach(([id,t])=>out((got.has(id)?'[x] ':'[ ] ')+t,got.has(id)?'c':'')),
@@ -351,7 +352,7 @@ const clk=()=>{try{stClock.textContent=new Intl.DateTimeFormat('en-GB',{timeZone
 const pal=document.getElementById('pal'),pin=document.getElementById('p-in'),plist=document.getElementById('p-list');let psel=0,pitems=[];
 const jump=id=>()=>document.getElementById(id).scrollIntoView({behavior:reduce?'auto':'smooth'});
 const PCMD=[
- {t:'Go to: About',k:'section',a:jump('about')},{t:'Go to: Education',k:'section',a:jump('education')},{t:'Go to: Projects',k:'section',a:jump('p-'+P[0].id)},{t:'Go to: Process',k:'section',a:jump('process')},{t:'Go to: Services',k:'section',a:jump('services')},{t:'Go to: Contact',k:'section',a:jump('contact')},
+ {t:'Go to: About',k:'section',a:jump('about')},{t:'Go to: Education',k:'section',a:jump('education')},{t:'Go to: Experience',k:'section',a:jump('experience')},{t:'Go to: Projects',k:'section',a:jump('p-'+P[0].id)},{t:'Go to: Process',k:'section',a:jump('process')},{t:'Go to: Services',k:'section',a:jump('services')},{t:'Go to: Contact',k:'section',a:jump('contact')},
  ...P.map(p=>({t:'Open case study: '+p.name,k:'project',a:()=>openCase(p.id)})),
  {t:'Open terminal',k:'`',a:()=>openTerm()},{t:'Toggle sound',k:'audio',a:()=>toggleSound()},
  {t:'Copy email address',k:'clipboard',a:()=>{const em=document.querySelector('.mail').textContent;navigator.clipboard?.writeText(em).then(()=>toast('Copied',em)).catch(()=>toast('Email',em))}},
